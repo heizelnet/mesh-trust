@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kcc-correlator
+  namespace: kcc-system
+  labels:
+    app: kcc-correlator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kcc-correlator
+  template:
+    metadata:
+      labels:
+        app: kcc-correlator
+    spec:
+      containers:
+        - name: correlator
+          image: kcc-poc/correlator:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - /correlator
+            - -addr=:8080
+            - -db=/data/audit.db
+            - -ttl=30s
+            - -log-level=info
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: kcc-correlator-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kcc-correlator
+  namespace: kcc-system
+  labels:
+    app: kcc-correlator
+spec:
+  selector:
+    app: kcc-correlator
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: kcc-correlator-data
+  namespace: kcc-system
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kcc-system

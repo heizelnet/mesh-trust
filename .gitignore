@@ -1,0 +1,41 @@
+# Build artifacts
+agent/tls-audit-agent
+correlator/correlator
+
+# Generated BPF
+agent/bpf/*.o
+common/bpf/vmlinux.h
+agent/*_bpfel.go
+agent/*_bpfel.o
+agent/*_bpfeb.go
+agent/*_bpfeb.o
+
+# Runtime outputs
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.jsonl
+*.log
+events.jsonl
+agent.log
+correlator.log
+
+# Go
+vendor/
+*.test
+*.out
+coverage.txt
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Local test scratch
+/tmp/
+.env
+.env.local
